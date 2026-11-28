@@ -193,7 +193,14 @@ export function buildTargetFile(target, imports = "Mathlib", name = "cairnTarget
       "",
       `cairn_target_of% ${upstream[1]}`,
     ].join("\n")}\n`;
-  return `${[...header, "", `def ${name} : Prop := ${target.trim()}`].join("\n")}\n`;
+  // In parentheses and indented: a statement written over several lines (e.g. `let` bindings starting in column 0)
+  // then elaborates exactly as it would inside `theorem main : … := …`, instead of failing on the layout.
+  const body = target
+    .trim()
+    .split("\n")
+    .map((l) => (l.trim() ? `  ${l}` : ""))
+    .join("\n");
+  return `${[...header, "", `def ${name} : Prop := (`, body, ")"].join("\n")}\n`;
 }
 
 /** Parse the one-line JSON printed by the trusted inspector (`CairnCheck.lean`); null if unusable. */
