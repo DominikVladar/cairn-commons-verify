@@ -46,8 +46,10 @@ const run = spawnSync(
     "--network",
     "none",
     "--read-only",
+    // exec: Docker mounts a tmpfs noexec by default, so a program compiled into /tmp could not run
+    // ("./check: Permission denied", exit 126; C-163, Dec 2026). The container stays without network or capabilities.
     "--tmpfs",
-    "/tmp:rw,size=512m",
+    "/tmp:rw,exec,size=512m",
     "--memory",
     "2g",
     "--cpus",
